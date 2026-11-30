@@ -196,3 +196,10 @@ reports/figures/churn_dashboard.png
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Reproducible local model and raster preview
+models/
+reports/retention/dashboard.png
+reports/retention/split_membership.csv
+reports/retention/holdout_scores.csv
+reports/retention/contact_plan.csv

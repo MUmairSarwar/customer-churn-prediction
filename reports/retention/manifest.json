@@ -1,0 +1,29 @@
+{
+  "dataset_sha256": "16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91",
+  "rows": 7043,
+  "seeds": [
+    42,
+    7,
+    2026
+  ],
+  "calibration": "5-fold stratified sigmoid on training only",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.8"
+  },
+  "retention_assumptions": {
+    "contact_cost_units": 5,
+    "retained_value_units": 100,
+    "save_probability": [
+      0.1,
+      0.2,
+      0.4
+    ],
+    "meaning": "hypothetical; no treatment data or measured uplift"
+  },
+  "holdout_status": "same public dataset; previous results already observed, not a fresh external validation"
+}

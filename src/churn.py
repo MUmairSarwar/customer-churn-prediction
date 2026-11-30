@@ -32,8 +32,13 @@ def load_data(path: str) -> pd.DataFrame:
     missing = required.difference(data.columns)
     if missing:
         raise ValueError(f"Missing required columns: {sorted(missing)}")
+    if data.empty or data[ID_COLUMN].isna().any() or data[ID_COLUMN].duplicated().any() or data[ID_COLUMN].astype(str).str.strip().eq("").any():
+        raise ValueError("Nonempty data with unique customer IDs required")
     data = data.copy()
-    data["TotalCharges"] = pd.to_numeric(data["TotalCharges"], errors="coerce")
+    for column in ("tenure", "MonthlyCharges", "TotalCharges"):
+        data[column] = pd.to_numeric(data[column].replace(r"^\s*$", np.nan, regex=True), errors="raise")
+        if np.isinf(data[column].to_numpy(dtype=float)).any() or (data[column].dropna() < 0).any():
+            raise ValueError(f"Invalid nonnegative numeric values in {column}")
     data[TARGET] = data[TARGET].map({"No": 0, "Yes": 1})
     if data[TARGET].isna().any():
         raise ValueError("Churn must contain only 'Yes' or 'No'.")
@@ -65,6 +70,14 @@ def choose_cost_threshold(y_true, probabilities: np.ndarray, false_negative_cost
     Cost is ``false_negative_cost * FN + false_positive_cost * FP``. Because the
     comparison is strict, ties keep the lowest threshold.
     """
+    probabilities = np.asarray(probabilities, dtype=float)
+    labels = np.asarray(y_true)
+    if probabilities.ndim != 1 or not len(probabilities) or labels.shape != probabilities.shape:
+        raise ValueError("Aligned nonempty label and probability vectors required")
+    if not np.isfinite(probabilities).all() or ((probabilities < 0) | (probabilities > 1)).any() or not np.isin(labels, [0, 1]).all():
+        raise ValueError("Binary labels and finite probabilities in [0, 1] required")
+    if any(isinstance(c, bool) or not isinstance(c, (int, np.integer)) or c < 0 for c in (false_negative_cost, false_positive_cost)):
+        raise ValueError("Nonnegative integer error costs required")
     best = ThresholdResult(threshold=0.10, cost=len(y_true) * max(false_negative_cost, false_positive_cost) + 1)
     y_array = np.asarray(y_true)
     for step in range(10, 81):

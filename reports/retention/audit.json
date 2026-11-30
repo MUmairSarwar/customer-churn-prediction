@@ -1,0 +1,27 @@
+{
+  "score_monitor": {
+    "reference_rows": 4225,
+    "batch_rows": 1409,
+    "score_psi": 0.009266046808801397,
+    "reference_mean_score": 0.2657915888751626,
+    "batch_mean_score": 0.26639949146151837,
+    "review_required": false,
+    "interpretation": "Illustrative score-distribution review, not proof of drift or performance loss"
+  },
+  "bootstrap_conditional_95": {
+    "roc_auc": [
+      0.8199654941256723,
+      0.8659788242248532
+    ],
+    "brier": [
+      0.12716559191816998,
+      0.1473170823812414
+    ]
+  },
+  "bootstrap_scope": "Fixed fitted model and fixed holdout; not training uncertainty",
+  "split_sizes": {
+    "train": 4225,
+    "validation": 1409,
+    "holdout": 1409
+  }
+}

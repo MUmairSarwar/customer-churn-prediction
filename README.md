@@ -6,6 +6,18 @@ I built a scikit-learn pipeline to compare logistic regression and random forest
 
 ![Project dashboard](reports/figures/churn_dashboard.svg)
 
+## Retention decision support
+
+The [executive review](reports/retention/executive_summary.md) adds training-only cross-validated probability calibration, three predefined split seeds, capacity evaluation, hypothetical budget allocation and validated batch scoring. Original results below are preserved.
+
+On the primary 1,409-customer holdout, calibration lowers Brier score from **0.168 to 0.138**, with ROC AUC **0.843**. The highest-ranked 20% (282 customers) contains 188 observed churners: **50.3% recall**, **66.7% precision**, **2.51× lift**. These are risk-ranking results, not retained customers or achieved savings.
+
+![Probability reliability and capacity trade-off](reports/retention/dashboard.svg)
+
+Run `python -m src.retention_pipeline` followed by `python -m src.verify_retention`. For tested versions, install with `pip install -r requirements.txt -c constraints-reproduce.txt`. [Technical documentation](docs/methodology.md) covers validation, calibration, budget assumptions, batch scoring and monitoring.
+
+The implementation passes **21 tests**, and the full three-split pipeline, serialized batch scoring and independent output reconciliation run in CI. Row-level scores, split membership and contact plans are generated locally and included in the CI artifact; aggregate reports are checked in. New results remain exploratory reuse of a public sample; no treatment uplift or production deployment is claimed.
+
 ## Approach
 
 The data has 7,043 customers and 21 columns (demographics, services, contract, billing and the churn label). `TotalCharges` is stored as text and is blank for a few customers; it is converted to numeric and the blanks are imputed with the median. The `customerID` column is dropped before modelling.
@@ -72,7 +84,7 @@ The data is the Telco Customer Churn sample from IBM's [`telco-customer-churn-on
 
 - The results describe one static sample, not a current customer base.
 - Relationships the model finds are associations. They do not show what would happen if a customer were offered a retention deal.
-- Only one random split is used, so there is no estimate of how much the metrics vary between splits.
+- The original results use one split; the separate upgrade reports three predefined split seeds. These overlapping partitions are sensitivity checks, not independent external validation.
 - Neither model was tuned beyond the settings listed above.
 - Using this in practice would need current data, a measured cost of contacting and losing customers, a fairness review and a controlled retention experiment.
 
