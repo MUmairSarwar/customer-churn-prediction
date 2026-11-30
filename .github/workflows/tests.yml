@@ -4,14 +4,42 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt -c constraints-reproduce.txt
       - run: python -m pytest -q
+      - run: python -m src.download_data
+      - name: Reproduce calibration and budget scenarios
+        run: python -m src.retention_pipeline --out /tmp/churn-retention --model /tmp/retention.joblib
+      - run: python -m src.verify_retention --out /tmp/churn-retention
+      - name: Batch scoring and source provenance
+        run: |
+          python -m src.score_batch --input data/telco_customer_churn.csv --model /tmp/retention.joblib --out /tmp/churn-batch
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          generated = json.loads(Path('/tmp/churn-retention/manifest.json').read_text())
+          published = json.loads(Path('reports/retention/manifest.json').read_text())
+          assert generated['dataset_sha256'] == published['dataset_sha256']
+          print(Path('/tmp/churn-retention/split_sensitivity.csv').read_text())
+          PY
+          git diff --exit-code reports
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retention-audit
+          path: |
+            /tmp/churn-retention/
+            /tmp/churn-batch/
